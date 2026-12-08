@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voces del narrador</title>
+<style>
+  :root { --gold:#f5d98e; --cream:#fff8e9; --pine:#0f3a2e; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; padding:28px 16px 60px; color:var(--cream); font:16px/1.6 Georgia, "Times New Roman", serif;
+         background: radial-gradient(ellipse at 50% 0%, rgba(56,140,100,.35), transparent 60%), linear-gradient(170deg,#04120f,#0a2a22 55%,#05140f); }
+  main { width:min(720px,100%); margin:0 auto; }
+  h1 { font-size:clamp(30px,6vw,44px); line-height:1.05; margin:0 0 6px; color:var(--gold); font-weight:600; }
+  p { margin:8px 0; color:#dfe9d9; }
+  .note { padding:12px 14px; border-radius:12px; background:rgba(255,255,255,.07); border:1px solid rgba(245,217,142,.3); font-size:15px; }
+  .row { display:flex; align-items:center; gap:12px; margin:10px 0; padding:12px 14px; border-radius:14px;
+         background:rgba(255,255,255,.06); border:1px solid rgba(245,217,142,.25); }
+  .row.best { border-color:var(--gold); background:rgba(245,217,142,.12); }
+  .row .name { flex:1; min-width:0; }
+  .row .name b { display:block; overflow-wrap:anywhere; }
+  .row .name small { color:#b9d0c1; font:12px system-ui, sans-serif; letter-spacing:.04em; }
+  .tag { display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px; font:700 10px system-ui, sans-serif; letter-spacing:.08em; text-transform:uppercase; vertical-align:middle; }
+  .tag.nat { background:#8fe3b5; color:#0b2a1f; } .tag.best { background:var(--gold); color:#4a2a10; }
+  button { cursor:pointer; border:0; border-radius:999px; padding:10px 18px; font:700 13px system-ui, sans-serif; letter-spacing:.06em; color:#5a1022;
+           background:linear-gradient(180deg,#fff1c2,#e3bb62 60%,#c79a3f); box-shadow:0 4px 12px rgba(0,0,0,.4); }
+  button.ghost { background:rgba(255,255,255,.1); color:var(--cream); box-shadow:none; border:1px solid rgba(245,217,142,.4); }
+  button:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+  textarea { width:100%; min-height:110px; margin-top:6px; padding:12px; border-radius:12px; border:1px solid rgba(245,217,142,.4);
+             background:rgba(0,0,0,.3); color:var(--cream); font:16px/1.5 Georgia, serif; }
+  code { background:rgba(0,0,0,.35); padding:1px 6px; border-radius:6px; font-size:14px; }
+  a { color:var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voces del narrador</h1>
+  <p>Aquí escuchas las voces en español de <b>este dispositivo</b> leyendo la introducción. La marcada con ★ es la que usará tu calendario automáticamente cuando no exista <code>assets/audio/narrador.mp3</code>.</p>
+
+  <label for="txt" style="display:block;margin-top:14px;color:var(--gold);font:700 12px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase">Texto de prueba</label>
+  <textarea id="txt">Se abre la ventana… entra el aire frío. Alguien sube por la escalera… Shhh… ¿será quien estamos pensando? ¡Ho, ho, ho! Santa dejó regalos para ti. Y entra a la casa a seguir repartiendo magia… Feliz Navidad, Ana.</textarea>
+  <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="ghost" id="stop" type="button">■ Detener</button></p>
+
+  <div id="list" aria-live="polite"></div>
+
+  <div class="note" id="help" hidden></div>
+  <p class="note" style="margin-top:18px">Para fijar una voz: copia una parte de su nombre (por ejemplo <code>Jorge</code>) y ponla en <code>js/sound.js</code> → <code>ttsVoiceName</code>. Ojo: cada dispositivo tiene voces distintas, así que Ana puede escuchar otra. Por eso lo ideal es un <code>narrador.mp3</code> grabado: suena igual en todos los equipos.</p>
+</main>
+
+<script src="js/voice-picker.js"></script>
+<script>
+  const LANG = "es-MX";                 // el mismo de CONFIG.voice.ttsLang en js/sound.js
+  const BASE = { rate: 0.92, pitch: 0.9 };
+  const list = document.getElementById("list"), help = document.getElementById("help"), txt = document.getElementById("txt");
+
+  function speak(v) {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt.value);
+    const st = VoicePicker.style(v, BASE);
+    u.voice = v; u.lang = v.lang; u.rate = st.rate; u.pitch = st.pitch;
+    speechSynthesis.speak(u);
+  }
+
+  function render() {
+    const vs = VoicePicker.list().slice().sort((a, b) => VoicePicker.score(b, LANG) - VoicePicker.score(a, LANG));
+    list.innerHTML = "";
+    if (!("speechSynthesis" in window) || !vs.length) {
+      help.hidden = false;
+      help.innerHTML = "No se encontraron voces en español en este dispositivo (a veces tardan un momento en cargar: recarga la página). " +
+        "<br><b>Para tener voces mejores:</b> en <b>Microsoft Edge</b> (computador) suelen aparecer las voces “Natural”; en <b>iPhone</b>, Ajustes → Accesibilidad → Contenido hablado → Voces → Español, y descarga una versión “Mejorada”; en <b>Android</b>, Ajustes → Salida de texto a voz.";
+      return;
+    }
+    const best = VoicePicker.pick(LANG);
+    vs.forEach(v => {
+      const row = document.createElement("div"); row.className = "row" + (v === best ? " best" : "");
+      const nm = document.createElement("div"); nm.className = "name";
+      const b = document.createElement("b"); b.textContent = (v === best ? "★ " : "") + v.name;
+      if (VoicePicker.isNatural(v)) { const t = document.createElement("span"); t.className = "tag nat"; t.textContent = "natural"; b.appendChild(t); }
+      const s = document.createElement("small"); s.textContent = v.lang + (v.localService === false ? " · voz de red" : " · local");
+      nm.append(b, s);
+      const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "▶ Escuchar";
+      btn.addEventListener("click", () => speak(v));
+      row.append(nm, btn); list.appendChild(row);
+    });
+    const anyNatural = vs.some(VoicePicker.isNatural);
+    help.hidden = anyNatural;
+    if (!anyNatural) help.innerHTML = "Ninguna de estas voces es “natural”, por eso pueden sonar algo robóticas. En <b>Microsoft Edge</b> (computador) suelen aparecer voces “Natural”; en <b>iPhone</b>, Ajustes → Accesibilidad → Contenido hablado → Voces → Español, y descarga una versión “Mejorada”.";
+  }
+
+  document.getElementById("stop").addEventListener("click", () => speechSynthesis.cancel());
+  render();
+  if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", render);
+</script>
+</body>
+</html>

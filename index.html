@@ -628,6 +628,8 @@ body.intro-on .calendar .gift { animation-play-state: paused; }   /* los regalos
 @keyframes prize { 0% { opacity: 0; transform: translate(-50%, 0) scale(.2); } 50% { opacity: 1; transform: translate(-50%, -120%) scale(1.3) rotate(-8deg); }
   80% { opacity: 1; transform: translate(-50%, -135%) scale(1.4) rotate(6deg); } 100% { opacity: 0; transform: translate(-50%, -160%) scale(1.6) rotate(10deg); } }
 </style>
+<!-- Estilos de las nuevas funciones: botones de sonido y días especiales -->
+<link rel="stylesheet" href="css/extras.css">
 </head>
 <body class="intro-on noscroll">
 <!-- Fachada: Santa entra por la ventana -->
@@ -701,6 +703,11 @@ body.intro-on .calendar .gift { animation-play-state: paused; }   /* los regalos
     <div class="waxseal" aria-hidden="true">♥</div>
   </article>
 </div>
+
+<!-- Módulos nuevos: sonido (música + narrador) y días especiales con imagen -->
+<script src="js/voice-picker.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/special-days.js"></script>
 
 <script>
 /* =====================================================================
@@ -838,6 +845,7 @@ function renderCalendar() {
       </span>`;
     gift.querySelector(".sticker").textContent = message.icon || "❄️";
     gift.querySelector(".prize").textContent = message.icon || "❄️";
+    if (window.SpecialDays) SpecialDays.decorateGift(gift, day);   // días 10, 15, 20 y 24
 
     wireTilt(gift);
 
@@ -937,6 +945,7 @@ function showModal(day, message, fromEl) {
 
   // Extras opcionales: foto y audio
   extras.innerHTML = "";
+  if (window.SpecialDays) SpecialDays.decorateLetter(day, document.getElementById("letter"), extras);   // imagen de los días especiales
   if (message.photo) {
     const fig = document.createElement("figure"); fig.className = "polaroid";
     const img = document.createElement("img"); img.src = message.photo; img.alt = message.caption || "Foto del día";
@@ -954,6 +963,7 @@ function showModal(day, message, fromEl) {
   modal.setAttribute("aria-hidden", "false");
   document.body.classList.add("noscroll");
   setTimeout(() => closeBtn.focus({ preventScroll: true }), 60);
+  if (window.SpecialDays) SpecialDays.celebrate(day);
 }
 
 function closeMessage() {
@@ -1137,6 +1147,8 @@ function introMain() {
         skip = document.getElementById("introSkip"), msg = document.getElementById("introText");
   const timers = []; let started = false;
   const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  // Muestra el texto de la etapa y, si no hay narración grabada, también lo lee en voz alta
+  const say = t => { msg.textContent = t; if (window.Sound) Sound.cue(t); };
   function finish() {
     timers.forEach(clearTimeout);
     el.classList.add("reveal");
@@ -1148,24 +1160,29 @@ function introMain() {
   el.querySelector(".garland").innerHTML = document.getElementById("garland").innerHTML;
   function start() {                                  // duración total: ~15 s desde el toque
     if (started) return; started = true;
+    if (window.Sound) Sound.begin({ narrate: true });   // primer toque: arranca música y narrador
     el.classList.add("started", "open");              //  0.0 s  la ventana se abre con el viento
-    msg.textContent = "Se abre la ventana… entra el aire frío ❄️";
-    at(2200,  () => { el.classList.add("climb1"); msg.textContent = "Alguien sube por la escalera…"; });
-    at(4800,  () => { msg.textContent = "Shhh… ¿será quien estamos pensando? 👀"; });
+    say("Se abre la ventana… entra el aire frío ❄️");
+    at(2200,  () => { el.classList.add("climb1"); say("Alguien sube por la escalera…"); });
+    at(4800,  () => { say("Shhh… ¿será quien estamos pensando? 👀"); });
     at(5600,  () => { el.classList.add("climb2"); });
     at(8200,  () => {                                 //  8.2 s  llega, saluda y deja los regalos
       el.classList.add("pop");
-      msg.textContent = "¡Ho, ho, ho! Santa dejó regalos para ti 🎁";
+      say("¡Ho, ho, ho! Santa dejó regalos para ti 🎁");
       burstXY(innerWidth / 2, innerHeight * .5, { count: 60, power: .8 });
     });
     at(9900,  () => burstXY(innerWidth / 2, innerHeight * .45, { count: 45, power: .7 }));
-    at(11600, () => { el.classList.add("enter"); msg.textContent = "Y entra a la casa a seguir repartiendo magia…"; });
-    at(13200, () => { msg.textContent = "Feliz Navidad, Ana ✨"; el.classList.add("reveal"); document.body.classList.remove("intro-on"); });
+    at(11600, () => { el.classList.add("enter"); say("Y entra a la casa a seguir repartiendo magia…"); });
+    at(13200, () => { say("Feliz Navidad, Ana ✨"); el.classList.add("reveal"); document.body.classList.remove("intro-on"); });
     at(15000, finish);                                // el calendario ya está a la vista
   }
   go.addEventListener("click", start);
   document.getElementById("introWin").addEventListener("click", start);
-  skip.addEventListener("click", finish);
+  skip.addEventListener("click", () => {
+    // "Saltar" también cuenta como primer toque: la música arranca, la voz se corta
+    if (window.Sound) { Sound.begin({ narrate: false }); Sound.skipNarration(); }
+    finish();
+  });
   go.focus({ preventScroll: true });
 }
 try { introMain(); } catch (e) {

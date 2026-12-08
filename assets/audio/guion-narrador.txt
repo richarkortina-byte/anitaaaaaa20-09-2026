@@ -1,0 +1,31 @@
+GUION DEL NARRADOR · Adviento para Ana
+=======================================
+Archivo de salida: assets/audio/narrador.mp3   (duración ideal: 14 a 16 segundos)
+
+INDICACIONES DE ACTUACIÓN (sirven para grabarte tú o para pedírselas a una herramienta de voz)
+- Tono: cálido, íntimo y cercano, como un narrador de película navideña contando un cuento al oído.
+- Ritmo: lento y pausado. Los puntos suspensivos (…) son pausas de medio segundo.
+- Voz: grave y suave, con una sonrisa en la voz. Sin gritar: el "¡Ho, ho, ho!" es alegre, no estridente.
+- "Shhh…" casi susurrado, con complicidad.
+- La última frase, la más lenta y tierna.
+
+TEXTO (todo seguido, tal cual)
+------------------------------
+Se abre la ventana… entra el aire frío.
+Alguien sube por la escalera…
+Shhh… ¿será quien estamos pensando?
+¡Ho, ho, ho! Santa dejó regalos para ti.
+Y entra a la casa a seguir repartiendo magia…
+Feliz Navidad, Ana.
+
+PUNTOS DE SINCRONÍA CON LA INTRO (segundos desde que Ana toca la ventana)
+------------------------------------------------------------------------
+ 0.0  "Se abre la ventana… entra el aire frío."
+ 2.2  "Alguien sube por la escalera…"
+ 4.8  "Shhh… ¿será quien estamos pensando?"
+ 8.2  "¡Ho, ho, ho! Santa dejó regalos para ti."
+11.6  "Y entra a la casa a seguir repartiendo magia…"
+13.2  "Feliz Navidad, Ana."
+
+Consejo: si tu grabación queda más larga o más corta, no pasa nada; la voz termina sola y la
+música sube suavemente cuando acaba. Solo evita que supere ~18 s para que no se pise con el calendario.

@@ -1,0 +1,170 @@
+/* =====================================================================
+   css/extras.css  ·  Estilos de las funciones nuevas
+   Se carga DESPUÉS del <style> de index.html y reutiliza sus variables
+   (--gold, --cream, --cell, --ts, --display, --text, --ui…).
+   Secciones:  1) Botones de sonido   2) Días especiales (cajas)
+               3) Días especiales (carta)
+   ===================================================================== */
+
+/* =====================================================================
+   1. BOTONES FLOTANTES DE SONIDO
+   Durante la intro van arriba a la izquierda (frente al botón "Saltar");
+   después se mueven abajo a la derecha, fuera del camino.
+   ===================================================================== */
+.snd-dock {
+  position: fixed; z-index: 130;               /* por encima de la intro (100) y del confeti (120) */
+  left: max(12px, env(safe-area-inset-left)); top: 58px;
+  display: flex; gap: 8px;
+}
+body:not(.intro-on) .snd-dock {
+  left: auto; top: auto;
+  right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+  animation: sndDockIn .6s cubic-bezier(.3,1.4,.5,1) both;
+}
+
+.snd-btn {
+  width: 42px; height: 42px; padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  color: var(--cream, #fff8e9);
+  border: 1px solid rgba(245,217,142,.55);
+  background: rgba(8,30,24,.72);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
+  transition: transform .2s ease, background .25s, color .25s, opacity .25s;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.snd-btn[hidden] { display: none; }            /* display:grid pisaría el atributo hidden */
+.snd-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.snd-btn .slash { display: none; }
+.snd-btn:hover { transform: translateY(-2px); background: rgba(14,48,38,.85); }
+.snd-btn:active { transform: scale(.92); }
+.snd-btn:focus-visible { outline: 2px solid var(--gold, #f5d98e); outline-offset: 3px; }
+
+.snd-btn.is-on { color: var(--gold, #f5d98e); }
+.snd-btn.is-on svg { animation: sndPulse 2.4s ease-in-out infinite; }
+.snd-btn.is-off { color: #c9b98f; background: rgba(8,30,24,.55); }
+.snd-btn.is-off .slash { display: block; }
+.snd-btn.is-missing { opacity: .45; }
+
+/* Pequeño arreglo: la última bombilla de la guirnalda se salía 9 px del borde
+   y en el móvil permitía mover la página de lado. */
+.garland { overflow-x: clip; }
+
+/* El aviso flotante sube un poco en pantallas pequeñas para no tapar el botón */
+@media (max-width: 720px) { .toast { bottom: 76px; } }
+
+/* =====================================================================
+   2. DÍAS ESPECIALES (10, 15, 20, 24): CAJAS DEL CALENDARIO
+   Detalle sutil: aro dorado que respira, estrella de oropel y destellos.
+   El 24 (.finale) suma aura, estrella mayor y más destellos.
+   ===================================================================== */
+.special-ring, .special-aura { position: absolute; left: 3%; right: 3%; top: 4%; bottom: 3%; display: block; pointer-events: none; }
+
+.special-ring {
+  border-radius: 10px; transform: translateZ(4px);
+  border: 1.5px solid rgba(245,217,142,.85);
+  box-shadow: 0 0 12px rgba(245,217,142,.4), inset 0 0 10px rgba(245,217,142,.22);
+  animation: ringPulse 3.2s ease-in-out infinite;
+}
+.special-ring::before, .special-ring::after {   /* destellos en las esquinas */
+  position: absolute; color: #fff1c2; text-shadow: 0 0 6px rgba(245,217,142,.9); line-height: 1;
+  font-size: calc(var(--cell) * .14 * var(--ts)); animation: sparkTwinkle 2.8s ease-in-out infinite;
+}
+.special-ring::before { content: "✦"; left: -5%; bottom: 14%; }
+.special-ring::after  { content: "✧"; right: -5%; bottom: 34%; animation-delay: 1.3s; }
+
+/* Estrella de oropel en la esquina superior derecha */
+.special-star {
+  position: absolute; right: 1%; top: -2%; width: calc(var(--cell) * .24 * var(--ts)); min-width: 24px; aspect-ratio: 1;
+  transform: translateZ(13px) rotate(12deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,.5));
+  animation: starFloat 3.6s ease-in-out infinite; pointer-events: none;
+}
+.special-star i {
+  display: block; width: 100%; height: 100%;
+  background: linear-gradient(135deg, #fff1c2, #e3bb62 55%, #a67c2e);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.gift.special.hot .special-ring, .gift.special:focus-visible .special-ring { box-shadow: 0 0 22px rgba(245,217,142,.7), inset 0 0 14px rgba(245,217,142,.35); }
+.gift.special.locked .special-ring { opacity: .55; animation: none; }
+.gift.special.locked .special-star { filter: grayscale(.45) drop-shadow(0 2px 3px rgba(0,0,0,.5)); animation: none; }
+.gift.special.opened .special-ring { animation: none; opacity: .9; }
+
+/* --- Gran final (día 24) --- */
+.gift.finale .special-ring { border-width: 2.5px; box-shadow: 0 0 20px rgba(245,217,142,.55), inset 0 0 16px rgba(245,217,142,.3); animation-duration: 2.4s; }
+.gift.finale .special-star { width: calc(var(--cell) * .34 * var(--ts)); right: 2%; top: -3%; }
+.special-aura {
+  left: -5%; right: -5%; top: -3%; bottom: -3%; border-radius: 26px; transform: translateZ(-6px);
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,226,150,.55), rgba(245,217,142,.18) 55%, transparent 72%);
+  animation: auraPulse 3.4s ease-in-out infinite;
+}
+.finale-spark {
+  position: absolute; color: #fff1c2; text-shadow: 0 0 8px rgba(245,217,142,.95); line-height: 1; pointer-events: none;
+  font-size: calc(var(--cell) * .12 * var(--ts)); transform: translateZ(14px); animation: sparkTwinkle 2.4s ease-in-out infinite;
+}
+.finale-spark.s1 { left: 6%;  top: 34%; }
+.finale-spark.s2 { right: 4%; bottom: 10%; animation-delay: .9s; }
+.finale-spark.s3 { left: 46%; bottom: 3%;  animation-delay: 1.7s; }
+.gift.finale.locked .special-aura { opacity: .35; animation: none; }
+.gift.finale.locked .finale-spark { display: none; }
+
+/* =====================================================================
+   3. DÍAS ESPECIALES: CARTA (MODAL) + FOTO RESPONSIVA
+   ===================================================================== */
+.letter.is-special::before { border: 1.5px solid #c79a3f; box-shadow: inset 0 0 18px rgba(199,154,63,.22); }
+/* La etiqueta especial va en su propia línea (así no choca con el matasellos) */
+.letter.is-special .daylabel::after {
+  content: "✦ regalo especial ✦"; display: block; margin-top: 5px;
+  font-size: 10px; letter-spacing: .24em; color: #b3822f;
+}
+
+/* Marco de la foto: tipo postal, sin desbordes en móvil */
+.photo-frame {
+  position: relative; margin: 0 auto; width: 100%; max-width: min(430px, 100%);
+  padding: 10px 10px 8px; background: #fffdf6; border-radius: 4px;
+  box-shadow: 0 8px 20px rgba(60,30,10,.32), 0 0 0 1px rgba(199,154,63,.35);
+  transform: rotate(-1.2deg);
+}
+.photo-frame img {
+  display: block; width: 100%; height: auto; max-width: 100%;
+  aspect-ratio: 4 / 3; max-height: min(46vh, 360px);
+  object-fit: cover; border-radius: 2px; background: #eadcc0;
+}
+.photo-frame figcaption { padding-top: 8px; text-align: center; font: italic 15px/1.4 var(--text); color: #7a5a40; }
+/* Mientras carga: brillo suave en lugar de un hueco vacío */
+.photo-frame.is-loading img {
+  background: linear-gradient(100deg, #eadcc0 30%, #f6ecd4 50%, #eadcc0 70%) 0 0 / 220% 100%;
+  animation: photoShimmer 1.4s linear infinite;
+}
+
+/* --- Gran final --- */
+.letter.is-finale {
+  box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 70px rgba(245,217,142,.38), 0 4px 0 #d9b86a, inset 0 0 50px rgba(199,154,63,.2);
+}
+.letter.is-finale::after { border: 1px solid rgba(199,154,63,.75); }
+.letter.is-finale .daylabel::after { content: "✦ el gran final ✦"; }
+.letter.is-finale h2 {
+  background: linear-gradient(100deg, #7e293d 20%, #b3822f 50%, #7e293d 80%); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmerText 5s linear infinite;
+}
+.letter.is-finale .photo-frame { padding: 12px 12px 10px; box-shadow: 0 10px 26px rgba(60,30,10,.4), 0 0 0 2px #c79a3f, 0 0 0 5px #fffdf6, 0 0 0 6px rgba(199,154,63,.55), 0 0 30px rgba(245,217,142,.4); }
+
+@media (max-width: 480px) {
+  /* En pantallas estrechas el matasellos tapaba la palabra "Diciembre":
+     se compacta (solo el número) y sube a la esquina. */
+  .postmark { top: 8px !important; right: 78px !important; width: 44px !important; height: 44px !important; font-size: 0 !important; }
+  .postmark b { font-size: 17px !important; }
+  .photo-frame { padding: 8px 8px 6px; }
+  .photo-frame img { max-height: 40vh; }
+}
+
+/* =====================================================================
+   ANIMACIONES
+   ===================================================================== */
+@keyframes sndDockIn { from { opacity: 0; transform: translateY(14px) scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes sndPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+@keyframes ringPulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes sparkTwinkle { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes starFloat { 0%, 100% { transform: translateZ(13px) rotate(12deg) translateY(0); } 50% { transform: translateZ(13px) rotate(4deg) translateY(-3px); } }
+@keyframes auraPulse { 0%, 100% { opacity: .55; transform: translateZ(-6px) scale(1); } 50% { opacity: 1; transform: translateZ(-6px) scale(1.04); } }
+@keyframes photoShimmer { to { background-position: -220% 0; } }
+@keyframes shimmerText { to { background-position: -220% 0; } }
