@@ -18,10 +18,10 @@
   "use strict";
 
   const SPECIAL_DAYS = {
-    10: { photo: "assets/img/dia-10.webp", alt: "Foto especial del día 10", caption: "", fit: "cover", focus: "50% 40%" },
-    15: { photo: "assets/img/dia-15.webp", alt: "Foto especial del día 15", caption: "", fit: "cover", focus: "50% 40%" },
-    20: { photo: "assets/img/dia-20.webp", alt: "Foto especial del día 20", caption: "", fit: "cover", focus: "50% 40%" },
-    24: { photo: "assets/img/dia-24.webp", alt: "Foto especial del día 24", caption: "", fit: "cover", focus: "50% 40%", finale: true }
+    10: { photo: "assets/img/dia-10.webp", alt: "Foto especial del día 10", caption: "", fit: "cover", focus: "50% 35%" },
+    15: { photo: "assets/img/dia-15.webp", alt: "Foto especial del día 15", caption: "", fit: "cover", focus: "50% 32%" },
+    20: { photo: "assets/img/dia-20.webp", alt: "Foto especial del día 20", caption: "", fit: "cover", focus: "50% 50%" },
+    24: { photo: "assets/img/dia-24.webp", alt: "Foto especial del día 24", caption: "", fit: "cover", focus: "50% 58%", finale: true }
   };
 
   const isSpecial = day => Object.prototype.hasOwnProperty.call(SPECIAL_DAYS, day);

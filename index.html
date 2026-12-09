@@ -747,7 +747,7 @@ const messages = [
   { title: "Jeronima", text: "En los días fáciles y en los complicados, quiero seguir estando para ti, escucharte y recordarte cuánto vales.", icon: "🫶" },
   { title: "pijamas navideñas", text: "quedo atento!!", icon: "🔔" },
   { title: "Mi deseo más sincero", text: "Que esta Navidad te abrace el corazón, que te sientas amada y que nunca olvides lo importante que eres para mí.", icon: "❄️" },
-  { title: "feliz Navidad, amor", text: "Mi regalo más bonito no está debajo del árbol: es tenerte en mi vida. Feliz Navidad, mi amor. Te amo mucho mucho mucho.", icon: "❤️" }
+  { title: "feliz Navidad, amor", text: "Mi regalo más bonito no está debajo del árbol: es tenerte en mi vida. Feliz Navidad, mi amor. Te amo mucho mucho mucho. mas tarde te llevo tu regalito", icon: "❤️" }
 ];
 
 /* ---------------------------------------------------------------------
@@ -1158,23 +1158,23 @@ function introMain() {
   }
   if (REDUCE) { el.remove(); document.body.classList.remove("intro-on", "noscroll"); return; }
   el.querySelector(".garland").innerHTML = document.getElementById("garland").innerHTML;
-  function start() {                                  // duración total: ~15 s desde el toque
+  function start() {                                  // duración total: ~21 s desde el toque (sincronizada con narrador.mp3)
     if (started) return; started = true;
     if (window.Sound) Sound.begin({ narrate: true });   // primer toque: arranca música y narrador
     el.classList.add("started", "open");              //  0.0 s  la ventana se abre con el viento
     say("Se abre la ventana… entra el aire frío ❄️");
-    at(2200,  () => { el.classList.add("climb1"); say("Alguien sube por la escalera…"); });
-    at(4800,  () => { say("Shhh… ¿será quien estamos pensando? 👀"); });
-    at(5600,  () => { el.classList.add("climb2"); });
-    at(8200,  () => {                                 //  8.2 s  llega, saluda y deja los regalos
+    at(3800,  () => { el.classList.add("climb1"); say("Alguien sube por la escalera…"); });
+    at(6100,  () => { say("Shhh… ¿será quien estamos pensando? 👀"); });
+    at(6800,  () => { el.classList.add("climb2"); });
+    at(9400,  () => {                                 //  9.4 s  llega, saluda y deja los regalos
       el.classList.add("pop");
       say("¡Ho, ho, ho! Santa dejó regalos para ti 🎁");
       burstXY(innerWidth / 2, innerHeight * .5, { count: 60, power: .8 });
     });
-    at(9900,  () => burstXY(innerWidth / 2, innerHeight * .45, { count: 45, power: .7 }));
-    at(11600, () => { el.classList.add("enter"); say("Y entra a la casa a seguir repartiendo magia…"); });
-    at(13200, () => { say("Feliz Navidad, Ana ✨"); el.classList.add("reveal"); document.body.classList.remove("intro-on"); });
-    at(15000, finish);                                // el calendario ya está a la vista
+    at(11200, () => burstXY(innerWidth / 2, innerHeight * .45, { count: 45, power: .7 }));
+    at(14000, () => { el.classList.add("enter"); say("Y entra a la casa a seguir repartiendo magia…"); });
+    at(17900, () => { say("Feliz Navidad, Ana ✨"); el.classList.add("reveal"); document.body.classList.remove("intro-on"); });
+    at(21200, finish);                                // el calendario ya está a la vista
   }
   go.addEventListener("click", start);
   document.getElementById("introWin").addEventListener("click", start);
